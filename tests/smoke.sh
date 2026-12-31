@@ -24,4 +24,10 @@ out=$(docker run --rm -e OBSIDIAN_AUTH_TOKEN=x -e VAULT_NAME=x -e VAULT_PATH=/no
 rc=$?
 set -e
 [ "$rc" -eq 64 ] || { echo "expected exit 64 for a missing vault, got $rc: $out" >&2; exit 1; }
+# Nothing is syncing in a bare container, so the healthcheck must say unhealthy.
+set +e
+docker run --rm --entrypoint healthcheck.sh "$image"
+rc=$?
+set -e
+[ "$rc" -eq 1 ] || { echo "healthcheck should fail with no sync running, got $rc" >&2; exit 1; }
 echo "smoke ok"

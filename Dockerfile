@@ -11,16 +11,16 @@ RUN npm install -g "obsidian-headless@${OBSIDIAN_HEADLESS_VERSION}" \
 ENV XDG_CONFIG_HOME=/config
 RUN mkdir -p /config /vault && chown node:node /config /vault
 
-COPY --chmod=0755 entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chmod=0755 entrypoint.sh healthcheck.sh /usr/local/bin/
 
 # uid/gid 1000 (the `node` user), so a bind-mounted vault owned by the first
 # user on the host is writable without any chown.
 USER node
 VOLUME ["/config", "/vault"]
 
-# Running means PID 1 is `ob sync --continuous`: the entrypoint execs it, and
-# it exits (so the container restarts) when sync fails, e.g. on a bad token.
+# Healthy while `ob sync --continuous` runs. The entrypoint execs it, and it
+# exits (so the container restarts) when sync fails, e.g. on a bad token.
 HEALTHCHECK --interval=60s --timeout=10s --start-period=60s --retries=3 \
-  CMD grep -aq -- --continuous /proc/1/cmdline
+  CMD ["/usr/local/bin/healthcheck.sh"]
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
