@@ -51,4 +51,3 @@ The token lasts until you log out or revoke it in your Obsidian account.
   container restarts; check `docker logs`.
 - The healthcheck only confirms `ob sync --continuous` is still running. It
   does not prove files are moving.
-- Don't also sync the directory with Syncthing or another tool.
